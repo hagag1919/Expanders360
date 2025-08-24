@@ -1,0 +1,32 @@
+{
+  "name": "expanders360",
+  "version": "1.0.0",
+  "description": "Vendor matching platform with automated notifications and scheduling",
+  "main": "server.js",
+  "scripts": {
+    "build": "next build",
+    "start": "next start"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@types/bull": "^4.10.4",
+    "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^7.0.1",
+    "axios": "^1.11.0",
+    "bcryptjs": "^3.0.2",
+    "bull": "^4.16.5",
+    "ioredis": "^5.7.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.18.0",
+    "mongoose": "^8.18.0",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.14.3",
+    "next": "15.5.0",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^7.0.5",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}

@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: expanders360-app
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DB_HOST
+        fromDatabase:
+          name: expanders360-mysql
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: expanders360-mysql
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: expanders360-mysql
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: expanders360-mysql
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: expanders360-mysql
+          property: database
+      - key: MONGODB_URI
+        fromService:
+          type: pserv
+          name: expanders360-mongodb
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: expanders360-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENABLE_EMAIL_NOTIFICATIONS
+        value: "true"
+      - key: ENABLE_SCHEDULER
+        value: "true"
+      - key: IMMEDIATE_NOTIFICATIONS
+        value: "true"
+
+databases:
+  - name: expanders360-mysql
+    plan: free
+    databaseName: expansion
+    user: appuser
+
+  - name: expanders360-redis
+    plan: free

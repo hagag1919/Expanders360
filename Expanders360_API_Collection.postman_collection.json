@@ -1,0 +1,1314 @@
+{
+  "info": {
+    "name": "Expanders360 Complete API Collection",
+    "description": "Comprehensive API collection for testing all Expanders360 endpoints including authentication, CRUD operations, document management (MongoDB), project-vendor matching engine, analytics with cross-database queries, and role-based access control",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "expanders360-complete-api-collection",
+    "version": {
+      "major": 2,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vendorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "documentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Admin User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.success && response.data.token) {",
+                  "        pm.collectionVariables.set('adminToken', response.data.token);",
+                  "        pm.test('Admin registration successful', function () {",
+                  "            pm.expect(response.success).to.be.true;",
+                  "            pm.expect(response.data.user.role).to.eql('admin');",
+                  "        });",
+                  "    }",
+                  "} else {",
+                  "    pm.test('Admin registration response', function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@expanders360.com\",\n  \"password\": \"AdminPass123!\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/register",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new admin user"
+          }
+        },
+        {
+          "name": "Login Admin User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.token).to.be.a('string');",
+                  "    pm.collectionVariables.set('adminToken', response.data.token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@expanders360.com\",\n  \"password\": \"AdminPass123!\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/login",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with admin credentials"
+          }
+        },
+        {
+          "name": "Get Admin Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Profile retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.user.role).to.eql('admin');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/auth/profile",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "auth", "profile"]
+            },
+            "description": "Get current user profile"
+          }
+        }
+      ],
+      "description": "Authentication endpoints for user registration, login, and profile management"
+    },
+    {
+      "name": "Clients Management",
+      "item": [
+        {
+          "name": "Create Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Client created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('clientId', response.data.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_name\": \"Tech Solutions Inc\",\n  \"contact_email\": \"contact@techsolutions.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/clients",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "clients"]
+            },
+            "description": "Create a new client (Admin only)"
+          }
+        },
+        {
+          "name": "Get All Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Clients retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/clients",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "clients"]
+            },
+            "description": "Get all clients (Admin only)"
+          }
+        },
+        {
+          "name": "Register Client User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.success && response.data.token) {",
+                  "        pm.collectionVariables.set('clientToken', response.data.token);",
+                  "        pm.test('Client user registration successful', function () {",
+                  "            pm.expect(response.success).to.be.true;",
+                  "            pm.expect(response.data.user.role).to.eql('client');",
+                  "        });",
+                  "    }",
+                  "} else {",
+                  "    pm.test('Client user registration response', function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"client@techsolutions.com\",\n  \"password\": \"ClientPass123!\",\n  \"role\": \"client\",\n  \"client_id\": {{clientId}}\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/register",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a client user for the created client"
+          }
+        }
+      ],
+      "description": "Client management endpoints (Admin access required)"
+    },
+    {
+      "name": "Projects Management",
+      "item": [
+        {
+          "name": "Create Project (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Project created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('projectId', response.data.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": {{clientId}},\n  \"country\": \"USA\",\n  \"services_needed\": [\"consulting\", \"development\", \"testing\"],\n  \"budget\": 75000,\n  \"status\": \"planning\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/projects",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "projects"]
+            },
+            "description": "Create a new project as admin"
+          }
+        },
+        {
+          "name": "Create Project (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Client project created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": {{clientId}},\n  \"country\": \"Canada\",\n  \"services_needed\": [\"development\", \"support\"],\n  \"budget\": 50000,\n  \"status\": \"planning\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/projects",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "projects"]
+            },
+            "description": "Create a new project as client (can only create for own client_id)"
+          }
+        },
+        {
+          "name": "Get All Projects (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Projects retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/projects",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "projects"]
+            },
+            "description": "Get all projects (Admin sees all, Client sees only their own)"
+          }
+        },
+        {
+          "name": "Get Projects (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Client projects retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/projects",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "projects"]
+            },
+            "description": "Get projects as client (only sees own projects)"
+          }
+        }
+      ],
+      "description": "Project management endpoints with role-based access"
+    },
+    {
+      "name": "Vendors Management",
+      "item": [
+        {
+          "name": "Create Vendor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Vendor created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('vendorId', response.data.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Global Tech Solutions\",\n  \"countries_supported\": [\"USA\", \"Canada\", \"UK\", \"Germany\"],\n  \"services_offered\": [\"consulting\", \"development\", \"testing\", \"support\"],\n  \"rating\": 9.2,\n  \"response_sla_hours\": 12\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/vendors",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "vendors"]
+            },
+            "description": "Create a new vendor (Admin only)"
+          }
+        },
+        {
+          "name": "Get All Vendors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Vendors retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/vendors",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "vendors"]
+            },
+            "description": "Get all vendors (Admin only)"
+          }
+        },
+        {
+          "name": "Test Client Access Denied (Vendors)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Client correctly denied access to vendors', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/vendors",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "vendors"]
+            },
+            "description": "Test that client users cannot access vendor management"
+          }
+        }
+      ],
+      "description": "Vendor management endpoints (Admin access only)"
+    },
+    {
+      "name": "Documents Management",
+      "item": [
+        {
+          "name": "Create Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Document created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data._id).to.be.a('string');",
+                  "    pm.collectionVariables.set('documentId', response.data._id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": {{projectId}},\n  \"title\": \"Market Research Report - USA Tech Sector\",\n  \"content\": \"Comprehensive analysis of the technology sector in the United States market. This report covers market trends, competitive landscape, regulatory environment, and expansion opportunities for international companies looking to enter the US tech market.\",\n  \"tags\": [\"market-research\", \"usa\", \"technology\", \"expansion\"],\n  \"metadata\": {\n    \"fileSize\": 2048,\n    \"mimeType\": \"application/json\",\n    \"originalName\": \"usa-tech-market-report.pdf\"\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/documents",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "documents"]
+            },
+            "description": "Create a new document linked to a project"
+          }
+        },
+        {
+          "name": "Search Documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Documents retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.documents).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/documents?projectId={{projectId}}&tags=market-research,technology&search=usa&limit=10",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "documents"],
+              "query": [
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                },
+                {
+                  "key": "tags",
+                  "value": "market-research,technology"
+                },
+                {
+                  "key": "search",
+                  "value": "usa"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Search documents with filters"
+          }
+        },
+        {
+          "name": "Get Document by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Document retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.title).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/documents/{{documentId}}",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "documents", "{{documentId}}"]
+            },
+            "description": "Get a specific document by ID"
+          }
+        },
+        {
+          "name": "Update Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Document updated successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Market Research Report - USA Tech Sector 2025\",\n  \"content\": \"Updated comprehensive analysis of the technology sector in the United States market for 2025. This report includes the latest market trends, competitive landscape, regulatory changes, and expansion opportunities.\",\n  \"tags\": [\"market-research\", \"usa\", \"technology\", \"expansion\", \"2025\", \"updated\"]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/documents/{{documentId}}",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "documents", "{{documentId}}"]
+            },
+            "description": "Update an existing document"
+          }
+        },
+        {
+          "name": "Delete Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Document deleted successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/documents/{{documentId}}",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "documents", "{{documentId}}"]
+            },
+            "description": "Delete a document"
+          }
+        }
+      ],
+      "description": "Document management endpoints for MongoDB operations"
+    },
+    {
+      "name": "Project-Vendor Matching",
+      "item": [
+        {
+          "name": "Rebuild Project Matches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Matches rebuilt successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.matchesCreated).to.be.a('number');",
+                  "    pm.expect(response.data.matches).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/projects/{{projectId}}/matches/rebuild",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "projects", "{{projectId}}", "matches", "rebuild"]
+            },
+            "description": "Rebuild vendor matches for a specific project using intelligent matching algorithm"
+          }
+        }
+      ],
+      "description": "Project-vendor matching engine endpoints"
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Top Vendors by Country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Analytics retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.country).to.be.a('string');",
+                  "    pm.expect(response.data.vendors).to.be.an('array');",
+                  "    pm.expect(response.data.totalDocuments).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/top-vendors?country=USA&days=30",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "analytics", "top-vendors"],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "USA"
+                },
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Get top 3 vendors for a specific country with cross-database analytics"
+          }
+        },
+        {
+          "name": "Get Analytics for Multiple Countries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Multi-country analytics retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 30,\n  \"countries\": [\"USA\", \"Canada\", \"UK\"]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/top-vendors",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "analytics", "top-vendors"]
+            },
+            "description": "Get analytics for multiple countries or all countries"
+          }
+        },
+        {
+          "name": "Get All Countries Analytics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('All countries analytics retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 30\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/top-vendors",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "analytics", "top-vendors"]
+            },
+            "description": "Get analytics for all countries with document counts from MongoDB"
+          }
+        },
+        {
+          "name": "Test Client Access Denied (Analytics)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Client correctly denied access to analytics', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/top-vendors?country=USA",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "analytics", "top-vendors"],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "USA"
+                }
+              ]
+            },
+            "description": "Test that client users cannot access analytics endpoints"
+          }
+        }
+      ],
+      "description": "Analytics endpoints with cross-database queries (Admin only)"
+    },
+    {
+      "name": "Admin Management",
+      "item": [
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Users retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/admin/users",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Get all users (Admin only)"
+          }
+        },
+        {
+          "name": "Create User (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('User created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"NewUserPass123!\",\n  \"role\": \"client\",\n  \"client_id\": {{clientId}}\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/admin/users",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Create a new user as admin"
+          }
+        },
+        {
+          "name": "Get System Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('System config retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/admin/config",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "admin", "config"]
+            },
+            "description": "Get system configuration (Admin only)"
+          }
+        },
+        {
+          "name": "Update System Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('System config updated successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"features\": {\n    \"userRegistration\": true,\n    \"emailNotifications\": true,\n    \"auditLogging\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/admin/config",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "admin", "config"]
+            },
+            "description": "Update system configuration (Admin only)"
+          }
+        }
+      ],
+      "description": "Admin-only endpoints for user and system management"
+    },
+    {
+      "name": "Utility & Testing",
+      "item": [
+        {
+          "name": "Database Connection Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Database connection successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/db-test",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "db-test"]
+            },
+            "description": "Test database connection"
+          }
+        },
+        {
+          "name": "Unauthorized Access Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Unauthorized access properly rejected', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/clients",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "clients"]
+            },
+            "description": "Test that protected routes reject unauthorized requests"
+          }
+        },
+        {
+          "name": "Invalid Token Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Invalid token properly rejected', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid-token"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/clients",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "clients"]
+            },
+            "description": "Test that invalid tokens are properly rejected"
+          }
+        }
+      ],
+      "description": "Utility endpoints and security testing"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{adminToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set base URL if not already set",
+          "if (!pm.collectionVariables.get('baseUrl')) {",
+          "    pm.collectionVariables.set('baseUrl', 'http://localhost:3000/api');",
+          "}",
+          "",
+          "// Log current test execution",
+          "console.log('Executing: ' + pm.info.requestName);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test to check response format",
+          "pm.test('Response has valid JSON format', function () {",
+          "    pm.response.to.be.json;",
+          "});",
+          "",
+          "pm.test('Response has success field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.have.property('success');",
+          "});",
+          "",
+          "// Log response status and timing",
+          "console.log('Response Status: ' + pm.response.code + ' - ' + pm.response.status);",
+          "console.log('Response Time: ' + pm.response.responseTime + 'ms');"
+        ]
+      }
+    }
+  ]
+}
